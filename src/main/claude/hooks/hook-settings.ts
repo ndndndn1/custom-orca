@@ -18,7 +18,8 @@ import { quotePowerShellLiteral } from '../../../shared/shell/launch/powershell-
 import { getWindowsNativeHookAgent } from '../../agent-hooks/installation/commands/windows-native-hook-executable'
 import {
   wrapRuntimeHomeHookCommand,
-  wrapRuntimeHomePosixHookCommand
+  wrapRuntimeHomePosixHookCommand,
+  wrapRuntimeHomePosixPaneHookCommand
 } from '../../agent-hooks/installation/commands/runtime-home-hook-command'
 import { wrapWindowsDirectCmdHookCommand } from '../../agent-hooks/installation/commands/windows-direct-cmd-hook-command'
 import { buildWindowsNativeHookGuard } from '../../agent-hooks/installation/commands/windows-native-hook-guard-command'
@@ -115,8 +116,13 @@ export function getManagedCommand(
 
 // Claude adds the full PostCompact command to the model's context after compaction.
 export function getRemoteManagedEventCommand(eventName: string, scriptPath: string): string {
-  return eventName === 'PostCompact'
-    ? wrapRuntimeHomePosixHookCommand(getScriptBaseName(scriptPath))
+  const scriptBaseName = getScriptBaseName(scriptPath)
+  if (eventName === 'PostCompact') {
+    return wrapRuntimeHomePosixHookCommand(scriptBaseName)
+  }
+  // Only Claude is known to accept an empty answer outside Orca; compatible CLIs keep the `{}` form.
+  return scriptBaseName === CLAUDE_HOOK_SETTINGS.scriptBaseName
+    ? wrapRuntimeHomePosixPaneHookCommand(scriptBaseName)
     : getRemoteManagedCommand(scriptPath)
 }
 

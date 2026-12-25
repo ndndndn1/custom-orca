@@ -1,3 +1,4 @@
+import { basename } from 'node:path'
 import {
   WINDOWS_CLAUDE_BACKGROUND_JOB_GUARD,
   buildPosixClaudeBackgroundJobGuardLines
@@ -12,6 +13,7 @@ import {
   CLAUDE_STATUSLINE_PATHNAME
 } from '../../../shared/agent-usage/rate-limits/claude-statusline-rate-limits'
 import { wrapWindowsDirectCmdHookCommand } from '../../agent-hooks/installation/commands/windows-direct-cmd-hook-command'
+import { wrapRuntimeHomePosixPaneHookCommand } from '../../agent-hooks/installation/commands/runtime-home-hook-command'
 import { getManagedCommand } from './hook-settings'
 
 const STATUSLINE_CLEANUP_LABEL = 'orca_statusline_cleanup'
@@ -19,10 +21,10 @@ const STATUSLINE_PROBE_LABEL = 'orca_statusline_probe'
 
 // PowerShell needs a bare safe path; unsafe paths keep runtime HOME to avoid per-tick PowerShell spawns.
 export function getManagedStatusLineCommand(scriptPath: string): string {
-  return (
-    (process.platform === 'win32' ? wrapWindowsDirectCmdHookCommand(scriptPath) : null) ??
-    getManagedCommand(scriptPath)
-  )
+  if (process.platform !== 'win32') {
+    return wrapRuntimeHomePosixPaneHookCommand(basename(scriptPath, '.sh'))
+  }
+  return wrapWindowsDirectCmdHookCommand(scriptPath) ?? getManagedCommand(scriptPath)
 }
 
 // Forward live usage without OAuth polling; emit no stdout to preserve the terminal statusline.
