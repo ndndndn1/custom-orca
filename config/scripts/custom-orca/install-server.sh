@@ -51,7 +51,8 @@ if [ -n "$old" ] && [ -d "$root/orcad-$old" ]; then
   echo "Stop $old: $result"
   case "$result" in STOPPED | ALREADY_EXITED | NO_PID) ;; *) echo "The old server did not stop; not starting another." >&2; exit 1 ;; esac
 fi
-tar -C "$HOME" --exclude='*.sock' -czf "$backups/orca-data-$stamp.tar.gz" .orca
+# A connected desktop may restart the server during the copy; tar then exits 1 with the archive written.
+tar -C "$HOME" --exclude='*.sock' -czf "$backups/orca-data-$stamp.tar.gz" .orca || [ $? -eq 1 ]
 chmod 600 "$backups/orca-data-$stamp.tar.gz"
 
 # A connected desktop may already have started this slot; upstream's launch lock allows only one.
