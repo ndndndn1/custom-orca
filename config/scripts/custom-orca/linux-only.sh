@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 git rm -rq --ignore-unmatch -- \
-  native/computer-use-macos native/macos-menu-dead-key native/macos-shipit-scheduling \
+  'native/*macos*/**' \
   config/scripts/diagnostics/macos-launch 'config/scripts/desktop-distribution/macos/*.test.mjs' \
   '.github/workflows/*macos*' '.github/workflows/*-mac-*'
 git ls-files 'src/**/*macos*.test.ts' 'src/**/*darwin*.test.ts' 'src/**/macos*/**/*.test.ts' |
