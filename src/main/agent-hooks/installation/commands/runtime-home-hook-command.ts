@@ -23,22 +23,23 @@ function assertManagedScriptBaseName(scriptBaseName: string): void {
 function buildPosixBranch(
   scriptBaseName: string,
   missingScriptFallback: string,
-  options: { requireHome?: boolean; requirePane?: boolean } = {}
+  options: { requirePane?: boolean } = {}
 ): string {
   const posixScript = `"\${HOME-}/.orca/agent-hooks/${scriptBaseName}.sh"`
-  const homeGuard = options.requireHome ? '[ -n "${HOME-}" ] && ' : ''
   const paneGuard = options.requirePane ? `${POSIX_ORCA_PANE_GUARD} && ` : ''
   const parentCapture =
     scriptBaseName === 'claude-hook' || scriptBaseName === 'openclaude-hook'
       ? HOOK_PARENT_CAPTURE
       : ''
-  return `if ${paneGuard}${homeGuard}[ -f ${posixScript} ] && [ -r ${posixScript} ] && [ -x ${posixScript} ]; then ${parentCapture}/bin/sh ${posixScript}; else ${missingScriptFallback}; fi`
+  return `if ${paneGuard}[ -f ${posixScript} ] && [ -r ${posixScript} ] && [ -x ${posixScript} ]; then ${parentCapture}/bin/sh ${posixScript}; else ${missingScriptFallback}; fi`
 }
 
-// Claude echoes this command after /compact and the event is rare, so it stays short and unguarded.
+// Claude adds this command to the model's input after /compact, so it stays as short as ownership matching allows.
 export function wrapRuntimeHomePosixHookCommand(scriptBaseName: string): string {
   assertManagedScriptBaseName(scriptBaseName)
-  return buildPosixBranch(scriptBaseName, POSIX_HOOK_STDIN_DRAIN_COMMAND, { requireHome: true })
+  const script = `"$HOME/.orca/agent-hooks/${scriptBaseName}.sh"`
+  const capture = usesPosixExecHookDrain(scriptBaseName) ? HOOK_PARENT_CAPTURE : ''
+  return `if [ -x ${script} ]; then ${capture}/bin/sh ${script}; else cat >/dev/null 2>&1 || :; fi`
 }
 
 /** Custom fork: POSIX hosts skip the Windows branches, which repeat ~3 KB per event in settings.json. */
