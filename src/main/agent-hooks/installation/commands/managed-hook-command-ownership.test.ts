@@ -3,7 +3,8 @@ import { createManagedCommandMatcher } from './managed-hook-command-matching'
 import { POSIX_HOOK_ASYNC_FLAG, wrapPosixHookCommand } from './posix-hook-command'
 import {
   wrapRuntimeHomeHookCommand,
-  wrapRuntimeHomePosixHookCommand
+  wrapRuntimeHomePosixHookCommand,
+  wrapRuntimeHomePosixPaneHookCommand
 } from './runtime-home-hook-command'
 import { wrapWindowsBatchHookCommand } from './windows-direct-cmd-hook-command'
 import { buildWindowsHookPowerShellCommand, wrapWindowsHookCommand } from './windows-hook-command'
@@ -185,6 +186,11 @@ describe('createManagedCommandMatcher ownership across Orca hook builders', () =
       )
     ).toBe(true)
     expect(matchesClaude(wrapRuntimeHomePosixHookCommand('claude-hook'))).toBe(true)
+    // Unrecognized short entries would be duplicated on every start instead of replaced.
+    const claudePane = wrapRuntimeHomePosixPaneHookCommand('claude-hook')
+    expect(matchesClaude(claudePane)).toBe(true)
+    expect(matchesClaude(`${POSIX_HOOK_ASYNC_FLAG}${claudePane}`)).toBe(true)
+    expect(matchesClaude(`${claudePane}; echo user`)).toBe(false)
     const claudeAsync = `${POSIX_HOOK_ASYNC_FLAG}${wrapRuntimeHomeHookCommand('claude-hook', { neutralJsonWhenMissing: true })}`
     expect(matchesClaude(claudeAsync)).toBe(true)
     expect(matchesClaude(`${claudeAsync}; echo user`)).toBe(false)

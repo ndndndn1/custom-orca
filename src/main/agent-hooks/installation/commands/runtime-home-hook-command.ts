@@ -41,6 +41,12 @@ export function wrapRuntimeHomePosixHookCommand(scriptBaseName: string): string 
   return buildPosixBranch(scriptBaseName, POSIX_HOOK_STDIN_DRAIN_COMMAND, { requireHome: true })
 }
 
+/** Custom fork: POSIX hosts skip the Windows branches, which repeat ~3 KB per event in settings.json. */
+export function wrapRuntimeHomePosixPaneHookCommand(scriptBaseName: string): string {
+  assertManagedScriptBaseName(scriptBaseName)
+  return buildPosixBranch(scriptBaseName, POSIX_HOOK_STDIN_DRAIN_COMMAND, { requirePane: true })
+}
+
 export function usesPosixExecHookDrain(scriptBaseName: string): boolean {
   return scriptBaseName === 'claude-hook' || scriptBaseName === 'openclaude-hook'
 }
